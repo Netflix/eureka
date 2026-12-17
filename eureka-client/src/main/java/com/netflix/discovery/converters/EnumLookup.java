@@ -73,7 +73,12 @@ public class EnumLookup<T extends Enum<T>> {
         int hash = hashCode(a, offset, length);
         int index = Arrays.binarySearch(sortedHashes, hash);
         if (index >= 0) {
-            for (int i = index; i < sortedValues.length && sortedHashes[index] == hash; i++) {
+            // binarySearch may land anywhere in a run of equal hashes,
+            // so rewind to the first entry with this hash
+            while (index > 0 && sortedHashes[index - 1] == hash) {
+                index--;
+            }
+            for (int i = index; i < sortedValues.length && sortedHashes[i] == hash; i++) {
                 if (equals(sortedNames[i], a, offset, length)) {
                     return sortedValues[i];
                 }
