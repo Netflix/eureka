@@ -14,6 +14,19 @@ public class EnumLookupTest {
         }
     }
 
+    // Aa and BB have the same Arrays.hashCode, so they collide in the lookup
+    enum CollidingEnum {
+        Aa, BB, zz
+    }
+
+    @Test
+    public void testLookupWithHashCollision() {
+        EnumLookup<CollidingEnum> lookup = new EnumLookup<>(CollidingEnum.class);
+        Assert.assertSame(CollidingEnum.Aa, lookup.find("Aa".toCharArray(), 0, 2));
+        Assert.assertSame(CollidingEnum.BB, lookup.find("BB".toCharArray(), 0, 2));
+        Assert.assertSame(CollidingEnum.zz, lookup.find("zz".toCharArray(), 0, 2));
+    }
+
     @Test
     public void testLookup() {
         EnumLookup<TestEnum> lookup = new EnumLookup<>(TestEnum.class, v->v.name.toCharArray());
